@@ -1,0 +1,18 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies for the SvelteKit project.
+    command: |
+      npm install
+    triggeredBy:
+      - postDevcontainerStart
+
+services:
+  dev-server:
+    name: Vite Dev Server
+    description: Run the SvelteKit development server.
+    commands:
+      start: |
+        npm run dev -- --host
+      ready: |
+        curl -sf http://localhost:5173 > /dev/null
