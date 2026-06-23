@@ -1,0 +1,40 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies for the SvelteKit project.
+    command: |
+      npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Build the production version of the SvelteKit app.
+    command: |
+      npm run build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  dev-server:
+    name: SvelteKit Dev Server
+    description: Run the Vite/SvelteKit development server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --dont-wait --admission creator_only --name "SvelteKit Dev Server"
+        for _ in $(seq 1 30); do
+          ALLOWED_HOSTS="$(ona environment port get 5173 -f URL 2>/dev/null | cut -c 9-)"
+          [ -n "$ALLOWED_HOSTS" ] && break
+          sleep 1
+        done
+        export ALLOWED_HOSTS
+        npm run dev -- --host 0.0.0.0 --port 5173
+      ready: |
+        curl -sf http://localhost:5173 > /dev/null
