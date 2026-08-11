@@ -1,0 +1,32 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Install the locked Node.js dependencies for the SvelteKit app.
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Build the SvelteKit application for production.
+    command: npm run build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+
+services:
+  sveltekit-dev:
+    name: SvelteKit dev server
+    description: Run the SvelteKit development server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --admission creator_only --name "SvelteKit dev server"
+        npm run dev -- --host 0.0.0.0 --port 5173
+      ready: curl -fs http://localhost:5173
+      stop: pkill -f "vite dev" || true
