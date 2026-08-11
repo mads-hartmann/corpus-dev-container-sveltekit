@@ -1,0 +1,11 @@
+{
+  "name": "SvelteKit",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "SvelteKit dev server",
+      "onAutoForward": "openPreview"
+    }
+  }
+}
