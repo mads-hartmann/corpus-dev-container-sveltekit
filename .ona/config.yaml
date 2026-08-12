@@ -1,0 +1,42 @@
+services:
+  dev-server:
+    name: SvelteKit dev server
+    description: Vite development server for the SvelteKit application
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --admission creator_only --name "SvelteKit dev server"
+        export ONA_EXPOSED_HOST="$(ona environment port get 5173 -f URL | cut -c 9-)"
+        export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$ONA_EXPOSED_HOST"
+        npm run dev -- --host 0.0.0.0 --port 5173
+      ready: curl -fsS http://localhost:5173/
+
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Install the locked npm dependencies
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+    command: npm ci
+
+  build:
+    name: Build application
+    description: Create the production SvelteKit build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: npm run build
+
+  check:
+    name: Check application
+    description: Run SvelteKit and TypeScript checks
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: npm run check
