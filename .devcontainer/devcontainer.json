@@ -1,0 +1,9 @@
+{
+	"name": "SvelteKit",
+	"image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+	"customizations": {
+		"vscode": {
+			"extensions": ["svelte.svelte-vscode"]
+		}
+	}
+}
