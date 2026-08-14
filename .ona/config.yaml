@@ -1,0 +1,43 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Install the locked npm dependencies
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+    prebuildRequiresSuccess: true
+    command: npm ci
+
+  check:
+    name: Check
+    description: Run SvelteKit and TypeScript checks
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: npm run check
+
+  build:
+    name: Build
+    description: Build the SvelteKit application
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: npm run build
+
+services:
+  sveltekit:
+    name: SvelteKit dev server
+    description: SvelteKit development server with hot reload
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --admission creator_only --name "SvelteKit dev server"
+        export ONA_EXPOSED_HOST="$(ona environment port get 5173 -f URL | cut -c 9-)"
+        __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$ONA_EXPOSED_HOST" npm run dev -- --host 0.0.0.0
+      ready: curl -fsS http://localhost:5173
